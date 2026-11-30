@@ -22,22 +22,16 @@ def list_flavors(chocolates):
 
 def search_by_name(chocolates, search):
     search = search.lower().strip()
-    found = []
-    for chocolate in chocolates:
-        if search in chocolate["bar"].lower() or search in chocolate["maker"].lower():
-            found.append(chocolate)
-    return found
+    return [
+        chocolate for chocolate in chocolates
+        if search in chocolate["bar"].lower() or search in chocolate["maker"].lower()
+    ]
 
 
 def filter_by_region(chocolates, region):
     if region == "all":
         return chocolates
-
-    result = []
-    for chocolate in chocolates:
-        if chocolate["region"] == region:
-            result.append(chocolate)
-    return result
+    return [chocolate for chocolate in chocolates if chocolate["region"] == region]
 
 
 def filter_by_flavors(chocolates, flavors):

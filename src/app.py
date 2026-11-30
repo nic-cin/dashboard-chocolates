@@ -5,6 +5,7 @@ import streamlit as st
 
 import analysis
 import data
+import favorites
 import filters
 from texts import t
 
@@ -26,6 +27,21 @@ def build_table(chocolates):
     return table
 
 
+def build_favorites_table(saved):
+    table = []
+    for key, favorite in saved.items():
+        row = {
+            t("col_bar"): favorite["bar"],
+            t("col_maker"): favorite["maker"],
+            t("col_origin"): favorite["origin"],
+            t("col_my_rating"): favorite["my_rating"],
+            t("col_rating"): favorite["rating"],
+            t("col_comment"): favorite["comment"],
+        }
+        table.append(row)
+    return table
+
+
 def build_map(chocolates):
     countries = analysis.summarize_countries(chocolates)
     for country in countries:
@@ -42,6 +58,57 @@ def build_map(chocolates):
     world_map.update_geos(fitbounds="locations", showframe=False)
     world_map.update_layout(height=350, margin=dict(l=0, r=0, t=0, b=0))
     return world_map
+
+
+def show_favorites(found):
+    """Seção de favoritos: lista (Read) e formulários de Create, Update e Delete."""
+    st.subheader(t("favorites_title"))
+    saved = favorites.read_favorites()
+
+    # READ
+    if len(saved) == 0:
+        st.info(t("favorites_empty"))
+    else:
+        st.caption(t("favorites_my_average", average=analysis.average_my_rating(saved)))
+        st.dataframe(build_favorites_table(saved), hide_index=True)
+
+    st.markdown("**" + t("favorites_add") + "**")
+    if len(found) == 0:
+        st.caption(t("favorites_no_results"))
+    else:
+        chocolates_by_key = {}
+        for chocolate in found:
+            chocolates_by_key[favorites.make_key(chocolate)] = chocolate
+
+        new_key = st.selectbox(t("favorites_choose"), list(chocolates_by_key.keys()))
+        new_rating = st.number_input(t("favorites_my_rating"), 0.0, 5.0, 3.0, 0.25, key="new_rating")
+        new_comment = st.text_input(t("favorites_comment"), key="new_comment")
+        if st.button(t("favorites_save")):
+            if new_key in saved:
+                st.warning(t("favorites_exists"))
+            else:
+                favorites.add_favorite(saved, chocolates_by_key[new_key], new_rating, new_comment)
+                st.toast(t("favorites_added"))
+                st.rerun()
+
+    if len(saved) > 0:
+        st.markdown("**" + t("favorites_edit") + "**")
+        key = st.selectbox(t("favorites_select"), list(saved.keys()))
+        current = saved[key]
+        edit_rating = st.number_input(
+            t("favorites_my_rating"), 0.0, 5.0, current["my_rating"], 0.25, key="edit_rating_" + key
+        )
+        edit_comment = st.text_input(t("favorites_comment"), current["comment"], key="edit_comment_" + key)
+
+        col_update, col_remove = st.columns(2)
+        if col_update.button(t("favorites_update")):
+            favorites.update_favorite(saved, key, edit_rating, edit_comment)
+            st.toast(t("favorites_updated"))
+            st.rerun()
+        if col_remove.button(t("favorites_remove")):
+            favorites.remove_favorite(saved, key)
+            st.toast(t("favorites_removed"))
+            st.rerun()
 
 
 def main():
@@ -96,6 +163,8 @@ def main():
     else:
         st.write(t("found", count=len(found)))
         st.dataframe(build_table(found), hide_index=True)
+
+    show_favorites(found)
 
 
 if __name__ == "__main__":

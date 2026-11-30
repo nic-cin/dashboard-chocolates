@@ -6,10 +6,14 @@ COCOA_BANDS = ["mild", "semisweet", "dark"]
 
 
 def calculate_average(chocolates, field):
-    total = 0
-    for chocolate in chocolates:
-        total += chocolate[field]
-    return total / len(chocolates)
+    values = [chocolate[field] for chocolate in chocolates]
+    return sum(values) / len(values)
+
+
+def average_my_rating(favorites):
+    """Média das notas pessoais. Só chamar com pelo menos um favorito."""
+    my_ratings = [favorite["my_rating"] for favorite in favorites.values()]
+    return sum(my_ratings) / len(my_ratings)
 
 
 def group_ratings(chocolates, field):
