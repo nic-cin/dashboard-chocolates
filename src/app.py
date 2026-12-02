@@ -156,7 +156,7 @@ def main():
     found = filters.filter_by_region(chocolates, region)
     found = filters.search_by_name(found, search)
     found = filters.filter_by_flavors(found, flavors)
-    found.sort(key=lambda chocolate: chocolate["rating"], reverse=True)
+    found = sorted(found, key=lambda chocolate: chocolate["rating"], reverse=True)
 
     if len(found) == 0:
         st.warning(t("not_found"))

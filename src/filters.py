@@ -11,13 +11,11 @@ def list_regions(chocolates):
 
 
 def list_flavors(chocolates):
-    flavors = []
+    flavors = set()
     for chocolate in chocolates:
         for flavor in chocolate["flavors"]:
-            if flavor not in flavors:
-                flavors.append(flavor)
-    flavors.sort()
-    return flavors
+            flavors.add(flavor)
+    return sorted(flavors)
 
 
 def search_by_name(chocolates, search):
@@ -36,12 +34,10 @@ def filter_by_region(chocolates, region):
 
 def filter_by_flavors(chocolates, flavors):
     """Funcionalidade extra: mantém só os chocolates que têm todos os sabores escolhidos."""
+    selected_flavors = set(flavors)
     result = []
     for chocolate in chocolates:
-        has_all = True
-        for flavor in flavors:
-            if flavor not in chocolate["flavors"]:
-                has_all = False
-        if has_all:
+        missing_flavors = selected_flavors - set(chocolate["flavors"])
+        if not missing_flavors:
             result.append(chocolate)
     return result
