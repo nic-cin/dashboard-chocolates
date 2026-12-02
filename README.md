@@ -49,8 +49,6 @@ O navegador abre em http://localhost:8501.
 
 ## Trabalho M3
 
-**Membros no M3:** Leonardo, Kaique, Nicolas Oliveira
-
 ### O que mudou no app
 
 **Meus favoritos.** Nova seção no final da página, onde o usuário monta a sua própria lista de chocolates, com nota pessoal e comentário. Os dados ficam gravados no arquivo `favoritos.csv` (na raiz do projeto, ao lado do `chocolates.csv`), por isso continuam lá quando o app é aberto de novo.
